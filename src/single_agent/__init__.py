@@ -1,0 +1,2 @@
+"""Single-agent demo package."""
+
