@@ -178,3 +178,4 @@ class DemoSingleAgent:
             if isinstance(message, AIMessage) and message.content:
                 return str(message.content)
         return ""
+

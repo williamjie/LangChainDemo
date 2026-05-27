@@ -1,55 +1,79 @@
-# LangChain 单智能体示例
+# LangChain 单智能体示例集
 
-这是一个基于 LangChain v1 `create_agent` 的最小单智能体项目，使用 Python 实现。
+这个项目包含 4 个可运行示例：
 
-特性：
+- `src/single_agent`：本地规则模型版，零外部模型依赖，适合学习 `create_agent`
+- `examples/real_model_agent`：真实模型版，同时支持 `OpenAI` 和 `DeepSeek`
+- `examples/rag_agent`：RAG 单智能体，基于本地知识库检索
+- `examples/web_search_agent`：Web 搜索单智能体，默认使用 `Tavily`
 
-- 单智能体对话入口
-- 本地工具调用
-- 多轮会话记忆
-- 可直接运行的命令行示例
-- 不依赖外部模型 API，方便本地学习和调试
+## 虚拟环境
 
-## 安装
-
-```bash
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install -e .[dev]
 ```
 
-## 运行
+后续所有命令都建议使用虚拟环境里的解释器：
 
-```bash
-python main.py
+```powershell
+.\.venv\Scripts\python.exe --version
 ```
 
-示例输入：
+## 基础示例
 
-- `你好`
-- `请告诉我上海今天天气`
-- `1 + 2 * 3`
-- `我叫小李`
-- `我叫什么名字？`
+```powershell
+.\.venv\Scripts\python.exe main.py
+```
+
+## 真实模型示例
+
+OpenAI:
+
+```powershell
+$env:CHAT_PROVIDER="openai"
+$env:OPENAI_API_KEY="your-openai-key"
+$env:OPENAI_MODEL="gpt-4o-mini"
+.\.venv\Scripts\python.exe examples\real_model_agent\main.py
+```
+
+DeepSeek:
+
+```powershell
+$env:CHAT_PROVIDER="deepseek"
+$env:DEEPSEEK_API_KEY="your-deepseek-key"
+$env:DEEPSEEK_MODEL="deepseek-chat"
+.\.venv\Scripts\python.exe examples\real_model_agent\main.py
+```
+
+如果你需要自定义 DeepSeek 接口地址，也可以设置：
+
+```powershell
+$env:DEEPSEEK_BASE_URL="https://api.deepseek.com"
+```
+
+## RAG 示例
+
+RAG 示例复用同样的模型环境变量：
+
+```powershell
+.\.venv\Scripts\python.exe examples\rag_agent\main.py
+```
+
+默认知识库文件在 [examples/rag_agent/knowledge.md](E:/company_code/LangChainDemo/examples/rag_agent/knowledge.md:1)。
+
+## Web 搜索示例
+
+除了模型环境变量，还需要 Tavily key：
+
+```powershell
+$env:TAVILY_API_KEY="your-tavily-key"
+.\.venv\Scripts\python.exe examples\web_search_agent\main.py
+```
 
 ## 测试
 
-```bash
-python -m pytest tests/test_agent.py
+```powershell
+.\.venv\Scripts\python.exe -m pytest
 ```
-
-## 项目结构
-
-- `src/single_agent/agent.py`：单智能体实现
-- `tests/test_agent.py`：基础行为测试
-- `main.py`：命令行入口
-
-## 替换成真实大模型
-
-当前示例为了保证开箱即用，默认使用本地规则模型驱动 LangChain agent 循环。
-
-如果你要接入真实模型，可以把 `DemoSingleAgent` 里的：
-
-```python
-model=RuleBasedAgentModel()
-```
-
-替换为 LangChain 支持的真实聊天模型，例如 OpenAI 模型实例；其余 `create_agent(...)`、工具和会话记忆结构可以保留。
